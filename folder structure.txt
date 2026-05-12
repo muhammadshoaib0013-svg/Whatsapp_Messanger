@@ -1,0 +1,137 @@
+fee-receipt-verification/
+│
+├── .env
+├── package.json
+├── pnpm-workspace.yaml
+├── tsconfig.json
+│
+├── prisma/
+│   ├── schema.prisma
+│   └── seed.ts
+│
+├── api/
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── src/
+│       ├── main.ts
+│       ├── app.module.ts
+│       │
+│       ├── common/
+│       │   ├── prisma/
+│       │   │   ├── prisma.module.ts
+│       │   │   └── prisma.service.ts
+│       │   ├── guards/
+│       │   ├── decorators/
+│       │   ├── filters/
+│       │   └── dto/
+│       │
+│       ├── config/
+│       │   └── upload.config.ts
+│       │
+│       ├── utils/
+│       │   ├── phone-normalizer.ts
+│       │   └── file-validator.ts
+│       │
+│       ├── health/
+│       │   ├── health.module.ts
+│       │   └── health.controller.ts
+│       │
+│       └── modules/
+│           ├── auth/
+│           │   ├── auth.module.ts
+│           │   ├── auth.controller.ts
+│           │   ├── auth.service.ts
+│           │   ├── dto/
+│           │   │   ├── login.dto.ts
+│           │   │   └── auth-response.dto.ts
+│           │   ├── guards/
+│           │   │   ├── jwt-auth.guard.ts
+│           │   │   └── roles.guard.ts
+│           │   ├── decorators/
+│           │   │   ├── current-user.decorator.ts
+│           │   │   └── roles.decorator.ts
+│           │   └── strategies/
+│           │       └── jwt.strategy.ts
+│           │
+│           ├── users/
+│           │   ├── users.module.ts
+│           │   ├── users.controller.ts
+│           │   └── users.service.ts
+│           │
+│           ├── roles/
+│           │   ├── roles.module.ts
+│           │   ├── roles.controller.ts
+│           │   └── roles.service.ts
+│           │
+│           ├── students/
+│           │   ├── students.module.ts
+│           │   ├── students.controller.ts
+│           │   ├── students.service.ts
+│           │   └── student.dto.ts
+│           │
+│           ├── fee-records/
+│           │   ├── fee-records.module.ts
+│           │   ├── fee-records.controller.ts
+│           │   ├── fee-records.service.ts
+│           │   └── fee-record.dto.ts
+│           │
+│           ├── settings/
+│           │   ├── settings.module.ts
+│           │   ├── settings.controller.ts
+│           │   └── settings.service.ts
+│           │
+│           ├── files/
+│           │   ├── files.module.ts
+│           │   ├── files.service.ts
+│           │   └── file-storage.service.ts
+│           │
+│           ├── verification/
+│           │   ├── verification.module.ts
+│           │   └── verification.service.ts
+│           │
+│           └── receipts/
+│               ├── receipts.module.ts
+│               ├── receipts.controller.ts
+│               ├── receipts.service.ts
+│               └── dto/
+│                   ├── upload-receipt.dto.ts
+│                   └── receipt-response.dto.ts
+│
+├── admin/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── next.config.js
+│   ├── next-env.d.ts
+│   │
+│   ├── src/
+│   │   └── lib/
+│   │       ├── api.ts
+│   │       └── types.ts
+│   │
+│   └── pages/
+│       ├── _app.tsx
+│       ├── _document.tsx
+│       ├── index.tsx
+│       ├── login.tsx
+│       ├── dashboard.tsx
+│       │
+│       ├── students/
+│       │   ├── index.tsx
+│       │   └── new.tsx
+│       │
+│       ├── fee-records/
+│       │   ├── index.tsx
+│       │   └── new.tsx
+│       │
+│       ├── users/
+│       │   └── index.tsx
+│       │
+│       ├── settings/
+│       │   └── index.tsx
+│       │
+│       └── receipts/
+│           ├── index.tsx
+│           ├── new.tsx
+│           └── [id].tsx
+│
+└── uploads/

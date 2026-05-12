@@ -1,0 +1,384 @@
+PROJECT HANDOFF — Fee Receipt Verification Platform
+
+I am continuing an existing local VS Code project. Use this handoff as the source of truth. Do NOT redesign the architecture. Be practical, production-minded, and strict.
+
+IMPORTANT PATH RULE:
+My real project structure uses:
+- `admin/...`
+- `api/...`
+- `prisma/...`
+
+It does NOT use:
+- `apps/admin/...`
+- `apps/api/...`
+
+If you generate paths under `apps/...`, that is wrong for this repo.
+
+==================================================
+1. PROJECT GOAL
+==================================================
+
+This is a fee receipt verification platform.
+
+Main purpose:
+- Admin logs into dashboard
+- Students / fee records are managed
+- Receipts will be uploaded and verified
+- Later phases will include OCR, reconciliation, provider verification, and WhatsApp integration
+
+Free-first approach:
+- Open-source stack where possible
+- No paid provider integrations yet
+- No real WhatsApp integration yet
+
+==================================================
+2. CURRENT TECH STACK
+==================================================
+
+Backend:
+- NestJS + TypeScript
+
+Admin:
+- Next.js + TypeScript
+
+Database:
+- PostgreSQL
+
+ORM:
+- Prisma
+
+Package manager:
+- pnpm
+
+Auth:
+- JWT + bcrypt
+
+Other:
+- Local file upload/storage for receipt intake
+- Redis env exists, but not the current blocker
+
+==================================================
+3. ACTUAL REPO STRUCTURE
+==================================================
+
+Use these paths:
+
+- `api/src/...`
+- `admin/pages/...`
+- `admin/src/lib/...`
+- `prisma/schema.prisma`
+- root `.env`
+- root `package.json`
+
+Current visible structure from repo:
+- `admin/pages`
+- `admin/src/lib/api.ts`
+- `api/src/app.module.ts`
+- `api/src/main.ts`
+- `prisma/schema.prisma`
+
+Do NOT assume app router unless verified. Current admin routing is pages-router based.
+
+==================================================
+4. ENVIRONMENT VARIABLES (CURRENT)
+==================================================
+
+Current `.env` shape:
+
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/fee_receipt_verification
+API_PORT=3000
+API_PREFIX=api
+CORS_ORIGIN=http://localhost:3001
+JWT_SECRET=dev_jwt_secret_change_in_production_min_32_chars
+JWT_EXPIRES_IN=3600
+ADMIN_SEED_EMAIL=admin@feesplatform.local
+ADMIN_SEED_PASSWORD=AdminPassword123!
+ADMIN_SEED_NAME=Admin User
+REDIS_URL=redis://localhost:6379
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
+UPLOAD_DIR=./uploads
+MAX_UPLOAD_SIZE_MB=10
+ALLOWED_RECEIPT_MIME_TYPES=image/jpeg,image/png,image/webp,application/pdf
+NODE_ENV=development
+
+==================================================
+5. ROOT SCRIPTS STATUS
+==================================================
+
+Root `package.json` Prisma scripts were corrected and are now working from project root.
+
+Confirmed working commands:
+- `pnpm prisma:generate`
+- `pnpm prisma:migrate -- --name phase3_receipts`
+- `pnpm prisma:seed`
+
+These now run from root and use:
+- `./prisma/schema.prisma`
+
+Seed is configured and works.
+
+==================================================
+6. WHAT IS CONFIRMED WORKING
+==================================================
+
+These are confirmed from runtime/testing:
+
+1. Prisma workflow:
+- `pnpm prisma:generate` works
+- `pnpm prisma:migrate -- --name phase3_receipts` works
+- `pnpm prisma:seed` works
+
+2. API health route:
+- `http://localhost:3000/api/health` works
+- Response showed status ok
+- Database showed connected
+
+3. Admin login route:
+- `http://localhost:3001/login` works
+- Login form renders
+
+4. Login itself:
+- Login succeeds using:
+  - email: `admin@feesplatform.local`
+  - password: `AdminPassword123!`
+- Dashboard opens after login
+
+5. Dashboard:
+- Dashboard renders with cards/links like:
+  - Students
+  - Fee Records
+  - Users
+  - Receipt Queue
+  - Settings
+
+==================================================
+7. WHAT HAS ALREADY BEEN BUILT
+==================================================
+
+Phase 1:
+- Project foundation
+- Prisma schema
+- module planning
+- setup stabilization
+
+Phase 2:
+- Auth endpoints
+- seeded admin user
+- admin login page
+- students CRUD
+- fee records CRUD
+- admin-to-api basic integration
+
+Phase 3:
+- receipt intake scaffolding
+- file upload/storage setup
+- receipts module
+- verification case creation logic
+- receipt queue pages
+- local upload configuration
+
+Important:
+Phase 3 tooling/backend routing has progressed significantly, but Phase 3 is NOT fully signed off yet.
+
+==================================================
+8. CURRENT CRITICAL BLOCKER
+==================================================
+
+The current blocker is NOT Prisma anymore.
+The current blocker is frontend auth persistence / protected route flow.
+
+Observed runtime issue:
+- Login works
+- Dashboard opens
+- But clicking Students / Fee Records / Receipt Queue / other protected pages sends the user back to login
+- This blocks end-to-end Phase 3 verification (especially receipt upload flow)
+
+This strongly suggests:
+- token not stored persistently
+- token storage key mismatch
+- Authorization header missing on protected requests
+- auth restore on page navigation/refresh is broken
+- protected pages redirect before auth initialization completes
+
+==================================================
+9. DO NOT DO THESE THINGS
+==================================================
+
+- Do NOT redesign folder structure
+- Do NOT move from `admin/...` to `apps/admin/...`
+- Do NOT move from `api/...` to `apps/api/...`
+- Do NOT start Phase 4 yet
+- Do NOT implement OCR yet
+- Do NOT implement WhatsApp integration yet
+- Do NOT implement provider APIs yet
+- Do NOT implement campaign module yet
+
+==================================================
+10. CURRENT SAFE TASK
+==================================================
+
+The ONLY safe next task is:
+
+Fix admin auth persistence and protected page navigation so login survives navigation and refresh.
+
+==================================================
+11. FILES TO AUDIT FOR CURRENT BLOCKER
+==================================================
+
+Audit and fix only these real paths if needed:
+
+- `admin/src/lib/api.ts`
+- `admin/pages/_app.tsx`
+- `admin/pages/login.tsx`
+- `admin/pages/dashboard.tsx`
+- `admin/pages/receipts/index.tsx`
+- `admin/pages/receipts/new.tsx`
+- `admin/pages/receipts/[id].tsx`
+- `admin/pages/students/index.tsx`
+- `admin/pages/fee-records/index.tsx`
+
+If backend auth contract is mismatched, then audit:
+- `api/src/modules/auth/...`
+
+But do not redesign backend unless necessary.
+
+==================================================
+12. REQUIRED FIX BEHAVIOR
+==================================================
+
+After the fix, all of these must be true:
+
+1. After login, JWT token is saved persistently
+2. Same token key is used consistently
+3. Every protected API request includes:
+   Authorization: Bearer <token>
+4. Navigating between dashboard, students, fee records, receipts does NOT send user back to login
+5. Refreshing `/dashboard` keeps user logged in
+6. Refreshing `/receipts` keeps user logged in
+7. Logout clears session cleanly
+8. `/receipts/new` becomes reachable after login
+
+==================================================
+13. MANUAL VERIFICATION TARGETS
+==================================================
+
+These are the exact runtime checks required after auth persistence is fixed:
+
+A. Login flow
+- open `http://localhost:3001/login`
+- login with:
+  - admin@feesplatform.local
+  - AdminPassword123!
+
+B. Protected navigation
+- go to `/dashboard`
+- go to `/students`
+- go to `/fee-records`
+- go to `/receipts`
+- go to `/receipts/new`
+
+C. Refresh tests
+- refresh browser on `/dashboard`
+- refresh browser on `/receipts`
+
+D. Storage checks
+Open browser devtools:
+- Application → Local Storage
+Confirm token exists
+
+E. Network checks
+On protected API requests, confirm Authorization header exists
+
+==================================================
+14. IF AUTH PERSISTENCE GETS FIXED, THEN NEXT PHASE 3 SMOKE TEST
+==================================================
+
+Only AFTER auth persistence is fixed, run this Phase 3 end-to-end smoke test:
+
+1. login
+2. open `/receipts/new`
+3. upload one real file (jpg/png/pdf)
+4. submit
+5. open `/receipts`
+6. confirm uploaded record appears
+7. open receipt detail page
+8. test file preview/download
+9. test student linking
+10. test fee-record linking
+
+Only after this smoke test passes should Phase 3 be considered complete.
+
+==================================================
+15. EXACT CURRENT COMMANDS THAT WORK
+==================================================
+
+Use project root for commands.
+
+Install:
+- `pnpm install`
+
+Prisma:
+- `pnpm prisma:generate`
+- `pnpm prisma:migrate -- --name phase3_receipts`
+- `pnpm prisma:seed`
+
+Run backend:
+- `pnpm dev:api`
+
+Run admin:
+- `pnpm dev:admin`
+
+If stale caches/processes cause confusion:
+- `taskkill /F /IM node.exe`
+- `Remove-Item -Recurse -Force "admin/.next" -ErrorAction SilentlyContinue`
+
+==================================================
+16. STRICT INSTRUCTION FOR THIS CHAT
+==================================================
+
+Work only on the CURRENT blocker:
+frontend auth persistence and protected page access.
+
+Do not give generic advice.
+Do not restart architecture.
+Do not jump to later phases.
+Return full replaceable files for affected files only.
+Be strict, practical, and use the real project paths shown above.
+We already completed project foundation, auth/backend CRUD, Prisma setup, seed setup, admin login, dashboard, and most of Phase 3 scaffolding.
+
+Current verified status:
+- Prisma generate/migrate/seed all work
+- API health route works and DB is connected
+- Admin login page works
+- Login succeeds and dashboard opens
+
+Current blocker:
+- Clicking protected pages (students, fee records, receipt queue) sends user back to login
+- So auth persistence / protected-route flow is broken
+- Fix this first before Phase 3 smoke test
+
+IMPORTANT:
+Use real paths:
+- admin/...
+- api/...
+- prisma/...
+Not apps/admin or apps/api.
+taskkill /F /IM node.exe
+Remove-Item -Recurse -Force "admin/.next" -ErrorAction SilentlyContinue
+pnpm install
+pnpm prisma:generate
+pnpm prisma:migrate -- --name phase3_receipts
+pnpm prisma:seed
+pnpm dev:api
+pnpm dev:admin
+Email: admin@feesplatform.local
+Password: AdminPassword123!
+API health:
+http://localhost:3000/api/health
+
+Admin login:
+http://localhost:3001/login
+
+Admin dashboard:
+http://localhost:3001/dashboard
+Do not use fake paths like apps/admin or apps/api. My actual repo uses admin/... and api/....
